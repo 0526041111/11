@@ -1,0 +1,24 @@
+{
+  "groups": [
+    {
+      "name": "stock",
+      "type": "com.mdkj.domain.StockInfoConfig",
+      "sourceType": "com.mdkj.domain.StockInfoConfig"
+    }
+  ],
+  "properties": [
+    {
+      "name": "stock.inner",
+      "type": "java.util.List<java.lang.String>",
+      "description": "内盘列表",
+      "sourceType": "com.mdkj.domain.StockInfoConfig"
+    },
+    {
+      "name": "stock.outer",
+      "type": "java.util.List<java.lang.String>",
+      "description": "外盘列表",
+      "sourceType": "com.mdkj.domain.StockInfoConfig"
+    }
+  ],
+  "hints": []
+}

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mdkj.mapper.StockMapper">
+
+
+    <select id="getStockUpdownCount" resultType="map">
+        SELECT
+        tmp.time,
+        count(*) AS count
+        FROM
+        (
+        SELECT
+        ( cur_price - pre_close_price ) / pre_close_price AS ud,
+        date_format( cur_time, '%Y%m%d%H%i' ) AS time
+        FROM
+        stock_rt_info
+        WHERE
+        cur_time BETWEEN #{startDate} AND #{endDate}
+        HAVING ud
+        <if test="flag==1">
+            >= 0.1
+        </if>
+        <if test="flag==0">
+            &lt;=-0.1
+        </if>
+        ) AS tmp
+        GROUP BY
+        tmp.time;
+    </select>
+
+    <select id="getSumAmtInfo" resultType="map">
+        select
+            date_format(smi.cur_time, '%Y%m%d%H%i') as time,  -- 当前时间
+            sum(smi.trade_amount) as count  -- 成交量(手)
+        from
+            stock_market_index_info as smi  -- 国内大盘数据详情表
+        where
+            smi.cur_time between #{openDate} and #{endDate}
+          and smi.market_code in ('sh000001', 'sz399001')
+        group by time
+        order by time asc;
+    </select>
+    <select id="getIncreaseRangeInfoByDate" resultType="map">
+        select
+            title,
+            count(*) as count
+        from
+            (select
+            CASE
+            WHEN tmp.rate > 0.07 THEN '>7%'
+            WHEN tmp.rate > 0.05 AND tmp.rate &lt;= 0.07 THEN '5~7%'
+            WHEN tmp.rate > 0.03 AND tmp.rate &lt;= 0.05 THEN '3~5%'
+            WHEN tmp.rate > 0 AND tmp.rate &lt;= 0.03 THEN '0~3%'
+            WHEN tmp.rate > -0.03 AND tmp.rate &lt;= 0 THEN '-3~0%'
+            WHEN tmp.rate > -0.05 AND tmp.rate &lt;= -0.03 THEN '-5~-3%'
+            WHEN tmp.rate > -0.07 AND tmp.rate &lt;= -0.05 THEN '-7~-5%'
+            ELSE '&lt;-7%'
+            END 'title'
+            from
+            (select
+            (cur_price-pre_close_price)/pre_close_price as rate
+            from stock_rt_info
+            where cur_time=#{curDate})
+            as tmp)
+            as tmp2
+        group by tmp2.title
+    </select>
+    <select id="selectLatestStockBlockList" resultType="map">
+        SELECT
+            label AS code,
+            block_name AS name,
+            avg_price AS avgPrice,
+            company_num AS companyCount,
+            updown_rate AS upDownRate,
+            trade_volume AS tradeVolume,
+            trade_amount AS tradeAmount,
+            cur_time AS currentDate
+        FROM stock_block_rt_info
+        ORDER BY trade_amount DESC
+            LIMIT #{limit}
+    </select>
+
+
+
+
+
+</mapper>
